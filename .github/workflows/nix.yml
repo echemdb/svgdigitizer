@@ -15,6 +15,6 @@ jobs:
         with:
           fetch-depth: 0 
       - name: Set up Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
       - run: nix build .#default
       - run: nix flake check
