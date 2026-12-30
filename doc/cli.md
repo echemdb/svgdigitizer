@@ -74,6 +74,20 @@ Only elements of the template SVG residing inside a group/layer with the `id` at
 !svgdigitizer paginate ./files/others/example_plot_paginate.pdf --pages 1 --template-file ./files/others/custom_template.svg
 ```
 
+## `get-citation`
+
+Download the BibTeX citation for a PDF, based on the DOI found in the PDF.
+
+```{code-cell} ipython3
+!svgdigitizer get-citation --help
+```
+
+The citation can be stored in a BIB file, which can then be used with [`--bibliography`](bibliography).
+
+```sh
+svgdigitizer get-citation article.pdf > article.bib
+```
+
 (digitize)=
 ## `digitize`
 
@@ -273,7 +287,7 @@ The metadata from the YAML is included in the JSON of the resulting datapackage 
 :tags: [output_scroll]
 
 import json
-with open('./files/others/looping_scan_rate_yaml.json', 'r') as f:
+with open('./files/others/looping_scan_rate_yaml.json', 'r', encoding='utf-8') as f:
     metadata = json.load(f)
 metadata
 ```
@@ -290,6 +304,7 @@ package
 
 For electrochemical data an example YAML can be found [here](https://github.com/echemdb/metadata-schema/blob/main/examples/file_schemas/svgdigitizer.yaml).
 
+(bibliography)=
 ### `--bibliography`
 
 The flag `--bibliography` in combination with `--citation-key` adds a bibtex bibliography entry to the JSON of the produced datapackage. It is used by the [`digitize`](digitize) and the [`cv`](cv) command.

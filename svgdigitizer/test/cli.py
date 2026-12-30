@@ -271,6 +271,40 @@ def test_digitize_only_csv():
             os.chdir(cwd)
 
 
+CITATION = "@article{Dvořák_2020, author={Dvořák, A. and Müller, B.}, pages={1–2} }"
+
+
+@pytest.fixture(name="citation")
+def fixture_citation(monkeypatch):
+    r"""
+    Provide a citation with non-ASCII characters without accessing a PDF or the network.
+    """
+    from svgdigitizer.pdf import Pdf
+
+    monkeypatch.setattr(Pdf, "__init__", lambda self, pdf: None)
+    monkeypatch.setattr(Pdf, "bibliographic_entry", CITATION)
+
+    return CITATION
+
+
+def test_get_citation_redirected(citation, monkeypatch):
+    r"""
+    Test that redirected output is UTF-8 encoded even if the system defaults to
+    another encoding, such as cp1252 on Windows.
+    """
+    import io
+    import sys
+
+    from svgdigitizer.entrypoint import cli
+
+    buffer = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buffer, encoding="cp1252"))
+    cli.main(["get-citation", "article.pdf"], standalone_mode=False)
+    sys.stdout.flush()
+
+    assert buffer.getvalue().decode("utf-8").strip() == citation
+
+
 def test_digitize_only_csv_warns_about_json_options(caplog):
     """
     Test that the digitize command with --only-csv warns about options that only affect the JSON.
