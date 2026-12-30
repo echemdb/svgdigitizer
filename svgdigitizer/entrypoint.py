@@ -101,6 +101,20 @@ sampling_interval_option = click.option(
     help="Sampling interval on the x-axis with respect to the x-axis values.",
 )
 
+template_option = click.option(
+    "--template",
+    type=click.Choice(["basic"]),
+    default=None,
+    help="Add builtin template elements in SVG files.",
+)
+
+template_file_option = click.option(
+    "--template-file",
+    type=click.Path(dir_okay=False),
+    default=None,
+    help="Add template elements from a custom SVG in SVG files.",
+)
+
 outdir_option = click.option(
     "--outdir",
     type=click.Path(file_okay=False),
@@ -748,6 +762,10 @@ def _create_svg(svg, img, template_file, linked):
         if source_layer is not None and target_layer is not None:
             for elem in source_layer:
                 target_layer.append(elem)
+        if source_layer is None:
+            logger.warning(
+                f"No template elements added since there is no layer with id '{layer_id}' in {template_file}."
+            )
         main_root.write(svg, xml_declaration=True, encoding="utf-8")
     else:
         drawing.save(pretty=True)
@@ -801,18 +819,8 @@ def rename_by_key(pdf):
 
 
 @click.command()
-@click.option(
-    "--template",
-    type=str,
-    default=None,
-    help="Add builtin template elements in SVG files.",
-)
-@click.option(
-    "--template-file",
-    type=click.Path(dir_okay=False),
-    default=None,
-    help="Add template elements from a custom SVG in the SVG file.",
-)
+@template_option
+@template_file_option
 @click.option(
     "--outdir",
     type=click.Path(file_okay=False),
@@ -858,6 +866,38 @@ def create_svg(
         ...     svg = open(os.path.join(directory, "plot.svg"), encoding="utf-8").read()
         ...     len(svg) > 1000
         True
+
+    Unknown builtin templates are rejected::
+
+        >>> invoke(cli, "create-svg", "--template", "unknown", "plot.png")  # doctest: +ELLIPSIS
+        Usage: cli create-svg [OPTIONS] IMG
+        ...
+        Error: Invalid value for '--template': ...
+
+    The custom template from the documentation contains elements to import::
+
+        >>> from svgdigitizer.test.cli import TemporaryData
+        >>> with TemporaryData("../doc/files/others/custom_template.svg") as directory:
+        ...     img = os.path.join(directory, "plot.png")
+        ...     Image.new("RGB", (4, 3), "white").save(img)
+        ...     template = os.path.join(directory, "custom_template.svg")
+        ...     invoke(cli, "create-svg", "--template-file", template, img)
+        ...     "curve: Material" in open(os.path.join(directory, "plot.svg"), encoding="utf-8").read()
+        True
+
+    A warning is shown if a template has no layer ``digitization-layer``::
+
+        >>> from unittest import TestCase
+        >>> with TemporaryDirectory() as directory:
+        ...     img = os.path.join(directory, "plot.png")
+        ...     Image.new("RGB", (4, 3), "white").save(img)
+        ...     template = os.path.join(directory, "template.svg")
+        ...     with open(template, "w", encoding="utf-8") as f:
+        ...         _ = f.write('<svg xmlns="http://www.w3.org/2000/svg"><g id="layer1"/></svg>')
+        ...     with TestCase.assertLogs(_) as logs:
+        ...         invoke(cli, "create-svg", "--template-file", template, img)
+        ...     print(logs.output)  # doctest: +ELLIPSIS
+        ["WARNING:svgdigitizer:No template elements added since there is no layer with id 'digitization-layer' in ...template.svg."]
 
     """
     import mimetypes
@@ -932,18 +972,8 @@ def _parse_pages_option(_ctx, _param, value):
     help="Specify a single page (e.g., '2') or a range (e.g., '3-5').",
 )
 @click.option("--onlypng", is_flag=True, help="Only produce PNG files.")
-@click.option(
-    "--template",
-    type=click.Choice(["basic"]),
-    default=None,
-    help="Add builtin template elements in SVG files.",
-)
-@click.option(
-    "--template-file",
-    type=click.Path(dir_okay=False),
-    default=None,
-    help="Add template elements from a custom SVG in SVG files.",
-)
+@template_option
+@template_file_option
 @click.option(
     "--outdir",
     type=click.Path(file_okay=False),
