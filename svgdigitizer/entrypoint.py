@@ -50,6 +50,7 @@ The version of svgdigitizer::
 # ********************************************************************
 import logging
 import os
+import re
 
 import click
 
@@ -299,7 +300,6 @@ def digitize(
     including the units of the axes.
     The resulting CSV contains a time axis, when a text label with a scan rate is given
     in the SVG whose units must be of type `x-axis unit / time unit`, such as `scan rate: 50 K / s`.
-    \f
 
     EXAMPLES::
 
@@ -417,7 +417,6 @@ def digitize(
 def digitize_figure(ctx, **kwargs):
     """
     Alias of the `digitize` command.
-    \f
 
     EXAMPLES::
 
@@ -459,7 +458,6 @@ def digitize_cv(
     The sampling interval should be provided in mV.
 
     For inclusion in www.echemdb.org.
-    \f
 
     EXAMPLES::
 
@@ -903,8 +901,6 @@ def _parse_pages_option(_ctx, _param, value):
         click.exceptions.BadParameter: Invalid format. Use a single number or a range like '3-5'.
 
     """
-    import re
-
     if value is None:
         return None
 
@@ -968,7 +964,6 @@ def paginate(
     Render PDF pages as individual SVG files with linked PNG images.
 
     The SVG and PNG files are written to the PDF's directory.
-    \f
 
     EXAMPLES::
 
@@ -1020,6 +1015,41 @@ cli.add_command(create_svg)
 cli.add_command(get_doi)
 cli.add_command(get_citation)
 cli.add_command(rename_by_key)
+
+
+def _remove_sections(docstring):
+    r"""
+    Return the description at the top of `docstring`, i.e., everything above
+    the first heading.
+
+    A heading is a line in capital letters that ends with a colon.
+
+    EXAMPLES::
+
+        >>> _remove_sections("Digitize a plot.\n\nEXAMPLES::\n\n    >>> 1 + 1")
+        'Digitize a plot.'
+
+    TESTS:
+
+    The name of the heading does not matter::
+
+        >>> _remove_sections("Digitize a plot.\n\nTESTS:\n\n    >>> 1 + 1")
+        'Digitize a plot.'
+
+    Capital letters in the description are not a heading::
+
+        >>> _remove_sections("Digitize EXAMPLES: a plot.")
+        'Digitize EXAMPLES: a plot.'
+
+    """
+    return re.split(r"^\s*[A-Z ]+:+\s*$", docstring, flags=re.MULTILINE)[0].rstrip()
+
+
+# Click shows the entire docstring of a command as its help. Only show the
+# description since the sections below it are meant for doctesting.
+for _command in cli.commands.values():
+    if _command.help:
+        _command.help = _remove_sections(_command.help)
 
 # Register command docstrings for doctesting.
 # Since commands are not functions anymore due to their decorator, their

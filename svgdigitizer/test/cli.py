@@ -297,3 +297,18 @@ def test_digitize_only_csv_warns_about_json_options(caplog):
 
         finally:
             os.chdir(cwd)
+
+
+def test_help_does_not_show_examples():
+    r"""
+    Test that the examples in the docstrings, which are used for doctesting, are not part of the help.
+    """
+    from click.testing import CliRunner
+
+    from svgdigitizer.entrypoint import cli
+
+    for name in cli.commands:
+        output = CliRunner().invoke(cli, [name, "--help"]).output
+        assert "Usage:" in output
+        assert ">>>" not in output
+        assert "EXAMPLES" not in output
