@@ -70,14 +70,18 @@ Usage: svgdigitizer [OPTIONS] COMMAND [ARGS]...
   The svgdigitizer suite.
 
 Options:
-  --help  Show this message and exit.
+  --version  Show the version and exit.
+  --help     Show this message and exit.
 
 Commands:
-  cv        Digitize a cylic voltammogram and create a frictionless datapackage.
-  digitize  Digitize a 2D plot and create a frictionless datapackage.
-  figure    Alias of the `digitize` command. (DEPRECATED: Use `digitize` instead.)
-  paginate  Render PDF pages as individual SVG files with linked PNG images.
-  plot      Display a plot of the data traced in an SVG.
+  create-svg     Write an SVG that shows `png` or `jpeg` as a linked image.
+  cv             Digitize a cyclic voltammogram and create a frictionless datapackage.
+  digitize       Digitize a 2D plot and create a frictionless datapackage.
+  figure         Alias of the `digitize` command. (DEPRECATED: Use `digitize` instead.)
+  get-citation   Get the citation from the DOI provided PDF file.
+  get-doi        Get the DOI from the provided PDF file.
+  paginate       Render PDF pages as individual SVG files with linked PNG images.
+  rename-by-key  Rename the provided PDF file by the key derived from citation.
 
 $ svgdigitizer digitize doc/files/others/looping_scan_rate.svg --sampling-interval 0.01
 ```
@@ -98,7 +102,7 @@ You can also use the `svgdigitizer` package directly from Python, to access prop
 Examples:
 `figure.df` provides a dataframe of the digitized curve.
 `figure.plot()` shows a plot of the digitized curve.
-`figure.metadadata` provides a dict with metadata of the original plot, such as original units of the axis.
+`figure.metadata` provides a dict with metadata of the original plot, such as original units of the axis.
 
 The `svgdigitizer` can be enhanced with submodules, which are designed to digitize specific plot types, such as the submodule `electrochemistry.cv`.
 
