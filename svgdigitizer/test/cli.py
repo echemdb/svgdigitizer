@@ -249,6 +249,26 @@ def test_svgdigitizer_cli(name, args):
             os.chdir(cwd)
 
 
+def test_readme_shows_current_commands():
+    r"""
+    Test that the README shows the current commands and options of the command line interface.
+    """
+    from pathlib import Path
+
+    from svgdigitizer.entrypoint import cli
+
+    readme = Path(__file__).parents[2] / "README.md"
+
+    # A wide terminal prevents click from shortening the descriptions.
+    context = cli.make_context("svgdigitizer", [], resilient_parsing=True)
+    context.max_content_width = context.terminal_width = 200
+    expected = cli.get_help(context)
+
+    assert expected in readme.read_text(
+        encoding="utf-8"
+    ), f"The README is outdated. It should contain:\n\n{expected}"
+
+
 def test_digitize_only_csv():
     """
     Test that the digitize command with --only-csv writes the expected CSV but no JSON.

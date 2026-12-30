@@ -12,7 +12,7 @@ EXAMPLES::
       --help     Show this message and exit.
     Commands:
       create-svg     Write an SVG that shows `png` or `jpeg` as a linked image.
-      cv             Digitize a cylic voltammogram and create a frictionless...
+      cv             Digitize a cyclic voltammogram and create a frictionless...
       digitize       Digitize a 2D plot and create a frictionless datapackage.
       figure         Alias of the `digitize` command. (DEPRECATED: Use...
       get-citation   Get the citation from the DOI provided PDF file.
@@ -454,9 +454,9 @@ def digitize_cv(
     make_plot,
 ):  # pylint: disable=too-many-positional-arguments
     """
-    Digitize a cylic voltammogram and create a frictionless datapackage.
+    Digitize a cyclic voltammogram and create a frictionless datapackage.
 
-    The sampling interval should be provided in mV.
+    The sampling interval should be provided in V, independent of the unit on the x-axis.
 
     For inclusion in www.echemdb.org.
     \f
