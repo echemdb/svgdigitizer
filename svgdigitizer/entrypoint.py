@@ -66,6 +66,13 @@ def cli():
 
     This redirects to the individual commands listed below.
     """
+    import io
+    import sys
+
+    # On Windows, output that is redirected to a file or a pipe defaults to a
+    # legacy encoding such as cp1252 which cannot represent all characters.
+    if isinstance(sys.stdout, io.TextIOWrapper) and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
 
 
 # The --skewed flag that is shared by many of the subcommands
@@ -846,7 +853,7 @@ def create_svg(
         ...     img = os.path.join(directory, "plot.png")
         ...     Image.new("RGB", (4, 3), "white").save(img)
         ...     template = os.path.join(directory, "template.svg")
-        ...     with open(template, "w") as f:
+        ...     with open(template, "w", encoding="utf-8") as f:
         ...         _ = f.write('<svg xmlns="http://www.w3.org/2000/svg"><g id="digitization-layer"><rect id="marker" width="1" height="1"/></g></svg>')
         ...     invoke(cli, "create-svg", "--template-file", template, img)
         ...     "marker" in open(os.path.join(directory, "plot.svg"), encoding="utf-8").read()
