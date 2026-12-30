@@ -208,6 +208,34 @@ Options:
 
   Write an SVG that shows `png` or `jpeg` as a linked image.
 
+  EXAMPLES::
+
+      &gt;&gt;&gt; import os     &gt;&gt;&gt; from tempfile import TemporaryDirectory     &gt;&gt;&gt;
+      from PIL import Image     &gt;&gt;&gt; from svgdigitizer.test.cli import invoke
+      &gt;&gt;&gt; with TemporaryDirectory() as directory:     ...     img =
+      os.path.join(directory, &quot;plot.png&quot;)     ...     Image.new(&quot;RGB&quot;, (4, 3),
+      &quot;white&quot;).save(img)     ...     invoke(cli, &quot;create-svg&quot;, img)     ...
+      os.path.exists(os.path.join(directory, &quot;plot.svg&quot;))     True
+
+  Builtin and custom templates can be added with ``--template`` and
+  ``--template-file``, as for ``paginate``::
+
+      &gt;&gt;&gt; with TemporaryDirectory() as directory:     ...     img =
+      os.path.join(directory, &quot;plot.png&quot;)     ...     Image.new(&quot;RGB&quot;, (4, 3),
+      &quot;white&quot;).save(img)     ...     template = os.path.join(directory,
+      &quot;template.svg&quot;)     ...     with open(template, &quot;w&quot;) as f:     ...
+      _ = f.write(&#39;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;g
+      id=&quot;digitization-layer&quot;&gt;&lt;rect id=&quot;marker&quot; width=&quot;1&quot;
+      height=&quot;1&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&#39;)     ...     invoke(cli, &quot;create-svg&quot;, &quot;--
+      template-file&quot;, template, img)     ...     &quot;marker&quot; in
+      open(os.path.join(directory, &quot;plot.svg&quot;), encoding=&quot;utf-8&quot;).read()
+      True     &gt;&gt;&gt; with TemporaryDirectory() as directory:     ...     img =
+      os.path.join(directory, &quot;plot.png&quot;)     ...     Image.new(&quot;RGB&quot;, (4, 3),
+      &quot;white&quot;).save(img)     ...     invoke(cli, &quot;create-svg&quot;, &quot;--template&quot;,
+      &quot;basic&quot;, img)     ...     svg = open(os.path.join(directory,
+      &quot;plot.svg&quot;), encoding=&quot;utf-8&quot;).read()     ...     len(svg) &gt; 1000
+      True
+
 Options:
   --template TEXT       Add builtin template elements in SVG files.
   --template-file FILE  Add template elements from a custom SVG in the SVG
@@ -376,7 +404,9 @@ No figure label found in the SVG. If the plot originates from a publication, con
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>No text with scan rate found in the SVG or provided metadata.
-No figure label found in the SVG. If the plot originates from a publication, consider adding a text label such as `figure: 1a` to the SVG.
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>No figure label found in the SVG. If the plot originates from a publication, consider adding a text label such as `figure: 1a` to the SVG.
 </pre></div>
 </div>
 </div>
