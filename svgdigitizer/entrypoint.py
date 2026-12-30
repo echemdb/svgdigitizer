@@ -820,17 +820,62 @@ def rename_by_key(pdf):
     help="Write output files to this directory.",
 )
 @click.argument("img")
-def create_svg(img, template, outdir):
+def create_svg(
+    img, template, template_file, outdir
+):  # pylint: disable=too-many-positional-arguments
     r"""
     Write an SVG that shows `png` or `jpeg` as a linked image.
 
+    EXAMPLES::
+
+        >>> import os
+        >>> from tempfile import TemporaryDirectory
+        >>> from PIL import Image
+        >>> from svgdigitizer.test.cli import invoke
+        >>> with TemporaryDirectory() as directory:
+        ...     img = os.path.join(directory, "plot.png")
+        ...     Image.new("RGB", (4, 3), "white").save(img)
+        ...     invoke(cli, "create-svg", img)
+        ...     os.path.exists(os.path.join(directory, "plot.svg"))
+        True
+
+    Builtin and custom templates can be added with ``--template`` and
+    ``--template-file``, as for ``paginate``::
+
+        >>> with TemporaryDirectory() as directory:
+        ...     img = os.path.join(directory, "plot.png")
+        ...     Image.new("RGB", (4, 3), "white").save(img)
+        ...     template = os.path.join(directory, "template.svg")
+        ...     with open(template, "w") as f:
+        ...         _ = f.write('<svg xmlns="http://www.w3.org/2000/svg"><g id="digitization-layer"><rect id="marker" width="1" height="1"/></g></svg>')
+        ...     invoke(cli, "create-svg", "--template-file", template, img)
+        ...     "marker" in open(os.path.join(directory, "plot.svg")).read()
+        True
+        >>> with TemporaryDirectory() as directory:
+        ...     img = os.path.join(directory, "plot.png")
+        ...     Image.new("RGB", (4, 3), "white").save(img)
+        ...     invoke(cli, "create-svg", "--template", "basic", img)
+        ...     svg = open(os.path.join(directory, "plot.svg")).read()
+        ...     len(svg) > 1000
+        True
+
     """
     import mimetypes
+    from importlib.resources import files
+
+    if template and template_file:
+        raise click.BadParameter(
+            "Please provide either a file or a builtin template name."
+        )
+    if template:
+        template_file = files("svgdigitizer").joinpath(
+            "assets", f"template_{template}.svg"
+        )
 
     mimetype = mimetypes.guess_type(img)[0]
     if mimetype and mimetype.split("/")[1] in ["jpeg", "png"]:
         svg = _outfile(img, suffix=".svg", outdir=outdir)
-        _create_svg(svg, img, template, True)
+        _create_svg(svg, img, template_file, True)
     else:
         raise click.BadParameter("Only PNG or JPEG image formats are supported.")
 
