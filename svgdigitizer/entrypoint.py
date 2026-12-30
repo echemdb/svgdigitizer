@@ -849,13 +849,13 @@ def create_svg(
         ...     with open(template, "w") as f:
         ...         _ = f.write('<svg xmlns="http://www.w3.org/2000/svg"><g id="digitization-layer"><rect id="marker" width="1" height="1"/></g></svg>')
         ...     invoke(cli, "create-svg", "--template-file", template, img)
-        ...     "marker" in open(os.path.join(directory, "plot.svg")).read()
+        ...     "marker" in open(os.path.join(directory, "plot.svg"), encoding="utf-8").read()
         True
         >>> with TemporaryDirectory() as directory:
         ...     img = os.path.join(directory, "plot.png")
         ...     Image.new("RGB", (4, 3), "white").save(img)
         ...     invoke(cli, "create-svg", "--template", "basic", img)
-        ...     svg = open(os.path.join(directory, "plot.svg")).read()
+        ...     svg = open(os.path.join(directory, "plot.svg"), encoding="utf-8").read()
         ...     len(svg) > 1000
         True
 
